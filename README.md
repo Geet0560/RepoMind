@@ -58,6 +58,8 @@ Open `http://127.0.0.1:8000/docs`.
 
 ## Streamlit Community deployment
 
+Public demo: https://geet0560-repomind-streamlit-app-uspcgb.streamlit.app/
+
 The deployable entrypoint is [streamlit_app.py](streamlit_app.py). It runs the existing Streamlit prototype and uses Streamlit secrets for credentials.
 
 1. Push this repository to GitHub.
