@@ -1,0 +1,315 @@
+{
+ "label": "baseline",
+ "rows": [
+  {
+   "id": "Q1",
+   "seconds": 3.1,
+   "line_recall": 1.0,
+   "span_recall": 1.0,
+   "file_recall": 1.0,
+   "reciprocal_rank": 1.0,
+   "context_chars": 11580,
+   "evidence": [
+    "src/requests/sessions.py:309-332 SessionRedirectMixin.rebuild_auth",
+    "tests/test_lowlevel.py:152-174 test_digestauth_401_count_reset_on_redirect.digest_response_handler",
+    "src/requests/sessions.py:127-392 SessionRedirectMixin",
+    "src/requests/sessions.py:370-392 SessionRedirectMixin.rebuild_method",
+    "src/requests/adapters.py:613-632 HTTPAdapter.proxy_headers",
+    "tests/test_lowlevel.py:127-189 test_digestauth_401_count_reset_on_redirect",
+    "src/requests/sessions.py:334-368 SessionRedirectMixin.rebuild_proxies",
+    "src/requests/models.py:700-721 PreparedRequest.prepare_cookies",
+    "src/requests/sessions.py:154-184 SessionRedirectMixin.should_strip_auth",
+    "src/requests/utils.py:417-445 parse_list_header"
+   ],
+   "verdict": "confirmed",
+   "verdict_ok": true,
+   "confidence": "high",
+   "explanation": "The source code in `SessionRedirectMixin.rebuild_auth` (E1) deletes the `Authorization` header when `should_strip_auth` (E9) determines the host has changed. Unit tests (E2, E6) explicitly assert that the header is absent after a redirect to a new host, confirming the behavior.",
+   "summary": "In the Requests library, when a redirect points to a different host, the `Authorization` header is removed from the outgoing request.",
+   "hypotheses": [
+    "The behavior described by the question may be related to SessionRedirectMixin.rebuild_auth."
+   ],
+   "warnings": [
+    "LLM claim generation used."
+   ]
+  },
+  {
+   "id": "Q2",
+   "seconds": 3.4,
+   "line_recall": 0.07142857142857142,
+   "span_recall": 0.5,
+   "file_recall": 1.0,
+   "reciprocal_rank": 0.3333333333333333,
+   "context_chars": 11369,
+   "evidence": [
+    "src/requests/adapters.py:128-151 BaseAdapter.send",
+    "src/requests/adapters.py:122-155 BaseAdapter",
+    "src/requests/adapters.py:634-748 HTTPAdapter.send",
+    "src/requests/models.py:838-846 Response.__bool__",
+    "src/requests/models.py:848-856 Response.__nonzero__",
+    "src/requests/models.py:863-875 Response.ok",
+    "src/requests/adapters.py:158-748 HTTPAdapter",
+    "src/requests/api.py:24-71 request",
+    "src/requests/sessions.py:557-653 Session.request",
+    "src/requests/cookies.py:423-452 RequestsCookieJar._find_no_duplicates"
+   ],
+   "verdict": "partially_present",
+   "verdict_ok": false,
+   "confidence": "medium",
+   "explanation": "The source code shows that the `timeout` parameter defaults to `None`.  In practice, `None` means no timeout is applied, but the provided evidence does not explicitly document this runtime behavior.",
+   "summary": "The Requests library\u2019s timeout parameter defaults to `None`.  In the source code the `timeout` argument in both `BaseAdapter.send` and `Session.request` is declared with a default value of `None`.  When `timeout` is `None`, the underlying urllib3 connection will wait indefinitely for a response (i.e., no timeout is applied).",
+   "hypotheses": [
+    "The behavior described by the question may be related to BaseAdapter.send."
+   ],
+   "warnings": [
+    "LLM claim generation used."
+   ]
+  },
+  {
+   "id": "Q3",
+   "seconds": 2.7,
+   "line_recall": 0.59375,
+   "span_recall": 0.75,
+   "file_recall": 0.6666666666666666,
+   "reciprocal_rank": 1.0,
+   "context_chars": 5582,
+   "evidence": [
+    "app/auth/email.py:6-14 send_password_reset_email",
+    "app/auth/routes.py:56-69 reset_password_request",
+    "migrations/env.py:31-47 run_migrations_offline",
+    "app/auth/forms.py:44-49 ResetPasswordForm",
+    "app/auth/forms.py:39-41 ResetPasswordRequestForm",
+    "app/auth/routes.py:73-85 reset_password",
+    "migrations/env.py:50-82 run_migrations_online",
+    "app/api/auth.py:12-15 verify_password",
+    "app/api/users.py:46-61 create_user",
+    "app/api/users.py:66-81 update_user"
+   ],
+   "verdict": "insufficient_evidence",
+   "verdict_ok": false,
+   "confidence": "low",
+   "explanation": "The provided code shows the request and reset endpoints and that a token is generated and verified, but the actual token logic (generation, expiration, storage) is missing. Therefore we cannot confirm whether an expired token can still be used.",
+   "summary": "The password reset flow begins when a user submits their email via the ResetPasswordRequestForm. The server generates a reset token using `user.get_reset_password_token()`, sends it in an email, and redirects the user to the login page. When the user clicks the link, the `reset_password` view verifies the token with `User.verify_reset_password_token(token)`. If valid, the user can set a new password via ResetPasswordForm. The code for token generation, expiration, and verification is not present in the supplied evidence, so we cannot determine whether an expired token can still be used.",
+   "hypotheses": [
+    "The behavior described by the question may be related to send_password_reset_email."
+   ],
+   "warnings": [
+    "LLM claim generation used."
+   ]
+  },
+  {
+   "id": "Q4",
+   "seconds": 2.7,
+   "line_recall": 1.0,
+   "span_recall": 1.0,
+   "file_recall": 1.0,
+   "reciprocal_rank": 0.5,
+   "context_chars": 5808,
+   "evidence": [
+    "migrations/env.py:31-47 run_migrations_offline",
+    "app/auth/routes.py:15-30 login",
+    "migrations/env.py:50-82 run_migrations_online",
+    "app/translate.py:6-21 translate",
+    "app/errors/handlers.py:7-9 wants_json_response",
+    "app/cli.py:27-33 update",
+    "app/cli.py:16-23 init",
+    "app/cli.py:37-40 compile",
+    "app/auth/routes.py:56-69 reset_password_request",
+    "config.py:8-25 Config"
+   ],
+   "verdict": "insufficient_evidence",
+   "verdict_ok": false,
+   "confidence": "low",
+   "explanation": "The only visible login logic shows no rate\u2011limiting code, but the application could still enforce limits elsewhere. Without examining the full codebase or configuration, we cannot definitively say whether such limits exist.",
+   "summary": "The provided evidence shows the login route handling authentication but contains no logic for limiting failed login attempts, such as rate limiting or account lockout.",
+   "hypotheses": [
+    "The behavior described by the question may be related to run_migrations_offline."
+   ],
+   "warnings": [
+    "LLM claim generation used."
+   ]
+  },
+  {
+   "id": "Q5",
+   "seconds": 2.7,
+   "line_recall": 0.0,
+   "span_recall": 0.0,
+   "file_recall": 0.0,
+   "reciprocal_rank": 0.0,
+   "context_chars": 5398,
+   "evidence": [
+    "app/db/events.py:20-25 close_db_connection",
+    "app/db/events.py:8-17 connect_to_db",
+    "app/services/jwt.py:35-41 get_username_from_token",
+    "tests/test_api/test_routes/test_comments.py:61-82 test_user_can_not_delete_not_authored_comment",
+    "app/db/errors.py:1-2 EntityDoesNotExist",
+    "tests/test_api/test_routes/test_comments.py:85-96 test_user_will_receive_error_for_not_existing_comment",
+    "app/api/routes/articles/articles_resource.py:95-106 update_article_by_slug",
+    "tests/test_api/test_routes/test_articles.py:161-174 test_user_can_delete_his_article",
+    "tests/test_api/test_routes/test_comments.py:34-58 test_user_can_delete_own_comment",
+    "app/db/repositories/articles.py:294-324 ArticlesRepository._get_article_from_db_record"
+   ],
+   "verdict": "insufficient_evidence",
+   "verdict_ok": false,
+   "confidence": "low",
+   "explanation": "The evidence includes a test that a non\u2011author cannot delete a comment (403 Forbidden), but there is no corresponding test or code snippet for article deletion by a non\u2011owner. Therefore we cannot conclusively state the exact response; we can only hypothesize based on similar patterns.",
+   "summary": "The provided evidence does not contain a direct test or implementation detail for attempting to delete an article that belongs to another user. However, analogous behavior is observed for comments, where a non\u2011author receives a 403 Forbidden response.",
+   "hypotheses": [
+    "The behavior described by the question may be related to close_db_connection."
+   ],
+   "warnings": [
+    "LLM claim generation used."
+   ]
+  },
+  {
+   "id": "Q6",
+   "seconds": 2.7,
+   "line_recall": 0.2222222222222222,
+   "span_recall": 0.3333333333333333,
+   "file_recall": 0.6666666666666666,
+   "reciprocal_rank": 1.0,
+   "context_chars": 6418,
+   "evidence": [
+    "app/api/routes/authentication.py:23-53 login",
+    "app/api/routes/users.py:39-73 update_current_user",
+    "tests/test_api/test_routes/test_login.py:24-34 test_user_login_when_credential_part_does_not_match",
+    "tests/test_api/test_routes/test_login.py:11-17 test_user_successful_login",
+    "app/api/routes/authentication.py:1-93",
+    "app/models/domain/users.py:8-12 User",
+    "app/api/routes/comments.py:31-37 list_comments_for_article",
+    "app/api/routes/users.py:19-35 retrieve_current_user",
+    "app/api/dependencies/articles.py:51-59 check_article_modification_permissions",
+    "app/api/dependencies/comments.py:39-47 check_comment_modification_permissions"
+   ],
+   "verdict": "insufficient_evidence",
+   "verdict_ok": false,
+   "confidence": "low",
+   "explanation": "The evidence confirms that a password check occurs during login, but it does not reveal how passwords are hashed or stored. Therefore we cannot definitively state the hashing mechanism.",
+   "summary": "The login endpoint retrieves a user by email and then calls `user.check_password(user_login.password)` to verify the supplied password. The test suite confirms that a 400 response is returned when the password does not match, and a 200 response is returned when it does. No direct evidence is provided about how passwords are stored or hashed.",
+   "hypotheses": [
+    "The behavior described by the question may be related to login."
+   ],
+   "warnings": [
+    "LLM claim generation used."
+   ]
+  },
+  {
+   "id": "Q7",
+   "seconds": 2.7,
+   "line_recall": 0.0,
+   "span_recall": 0.0,
+   "file_recall": 1.0,
+   "reciprocal_rank": 0.1111111111111111,
+   "context_chars": 8362,
+   "evidence": [
+    "src/itsdangerous/exc.py:36-57 BadTimeSignature",
+    "src/itsdangerous/exc.py:92-106 BadPayload",
+    "src/itsdangerous/exc.py:41-57 BadTimeSignature.__init__",
+    "src/itsdangerous/signer.py:40-45 _lazy_sha1",
+    "src/itsdangerous/exc.py:66-89 BadHeader",
+    "src/itsdangerous/exc.py:101-106 BadPayload.__init__",
+    "src/itsdangerous/signer.py:129-173 Signer.__init__",
+    "src/itsdangerous/exc.py:74-89 BadHeader.__init__",
+    "src/itsdangerous/timed.py:72-158 TimestampSigner.unsign",
+    "src/itsdangerous/signer.py:76-266 Signer"
+   ],
+   "verdict": "insufficient_evidence",
+   "verdict_ok": false,
+   "confidence": "low",
+   "explanation": "The evidence confirms the existence of a time\u2011based signature class and the unsign method, but it does not show the specific expiration check. Therefore we can only hypothesize that an old timestamp triggers a `BadTimeSignature`.",
+   "summary": "A timed signature can be rejected as expired when the timestamp embedded in the signed value is older than the allowed maximum age. The library raises a `BadTimeSignature` exception in such cases, exposing the original signing time via the `date_signed` attribute.",
+   "hypotheses": [
+    "The behavior described by the question may be related to BadTimeSignature."
+   ],
+   "warnings": [
+    "LLM claim generation used."
+   ]
+  },
+  {
+   "id": "Q8",
+   "seconds": 2.7,
+   "line_recall": 0.16666666666666666,
+   "span_recall": 0.5,
+   "file_recall": 1.0,
+   "reciprocal_rank": 0.3333333333333333,
+   "context_chars": 8332,
+   "evidence": [
+    "src/itsdangerous/signer.py:129-173 Signer.__init__",
+    "src/itsdangerous/serializer.py:190-234 Serializer.__init__",
+    "src/itsdangerous/signer.py:76-266 Signer",
+    "src/itsdangerous/serializer.py:237-241 Serializer.secret_key",
+    "src/itsdangerous/signer.py:176-180 Signer.secret_key",
+    "src/itsdangerous/signer.py:31-37 NoneAlgorithm",
+    "src/itsdangerous/signer.py:244-256 Signer.unsign",
+    "src/itsdangerous/exc.py:22-33 BadSignature",
+    "src/itsdangerous/serializer.py:349-365 Serializer.loads_unsafe",
+    "src/itsdangerous/serializer.py:40-404 Serializer"
+   ],
+   "verdict": "confirmed",
+   "verdict_ok": true,
+   "confidence": "high",
+   "explanation": "The Signer and Serializer constructors accept an iterable of keys and store them in `secret_keys`. Comments in the code explicitly state that the list is used for key rotation, with the newest key used for signing and all keys tried for verification. This directly answers the question.",
+   "summary": "itsdangerous explicitly supports key rotation by allowing a list of secret keys (oldest to newest). The newest key is used for signing, while all keys are tried for verification, so old signatures remain valid until the corresponding key is removed.",
+   "hypotheses": [
+    "The behavior described by the question may be related to Signer.__init__."
+   ],
+   "warnings": [
+    "LLM claim generation used."
+   ]
+  },
+  {
+   "id": "Q9",
+   "seconds": 2.9,
+   "line_recall": 0.2222222222222222,
+   "span_recall": 0.5,
+   "file_recall": 1.0,
+   "reciprocal_rank": 0.5,
+   "context_chars": 2749,
+   "evidence": [
+    "app.py:12-15 extract_text_from_pdf",
+    "app.py:1-83",
+    "app.py:17-19 split_text_into_chunks",
+    "app.py:24-25 create_vector_store",
+    "app.py:27-49 generate_response"
+   ],
+   "verdict": "insufficient_evidence",
+   "verdict_ok": false,
+   "confidence": "medium",
+   "explanation": "The code snippets show no explicit persistence logic for chat history. However, the absence of such code in the provided evidence does not guarantee that persistence is not implemented elsewhere in the project.",
+   "summary": "The provided code in app.py defines functions for PDF extraction, text chunking, vector store creation, and response generation using LangChain and Ollama. No code related to storing or retrieving chat history across sessions is present in the evidence.",
+   "hypotheses": [
+    "The behavior described by the question may be related to extract_text_from_pdf."
+   ],
+   "warnings": [
+    "LLM claim generation used."
+   ]
+  },
+  {
+   "id": "Q10",
+   "seconds": 2.7,
+   "line_recall": 0.0,
+   "span_recall": 0.0,
+   "file_recall": 1.0,
+   "reciprocal_rank": 0.5,
+   "context_chars": 2749,
+   "evidence": [
+    "app.py:27-49 generate_response",
+    "app.py:1-83",
+    "app.py:12-15 extract_text_from_pdf",
+    "app.py:17-19 split_text_into_chunks",
+    "app.py:24-25 create_vector_store"
+   ],
+   "verdict": "partially_present",
+   "verdict_ok": false,
+   "confidence": "medium",
+   "explanation": "The code clearly shows repeated LLM and chain creation and a similarity search for each query, which can cause slowness. However, without data on PDF size, vector store persistence, or hardware, we cannot definitively say these are the sole reasons.",
+   "summary": "The code creates a new LLM instance and a new chain for every query, and performs a similarity search on the vector store each time. These repeated operations can introduce latency, especially if the PDF is large and the vector store contains many chunks.",
+   "hypotheses": [
+    "The behavior described by the question may be related to generate_response."
+   ],
+   "warnings": [
+    "LLM claim generation used."
+   ]
+  }
+ ]
+}

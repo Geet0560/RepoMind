@@ -1,0 +1,421 @@
+{
+ "label": "after",
+ "rows": [
+  {
+   "id": "Q1",
+   "seconds": 34.0,
+   "line_recall": 1.0,
+   "span_recall": 1.0,
+   "file_recall": 1.0,
+   "reciprocal_rank": 1.0,
+   "context_chars": 10994,
+   "evidence": [
+    "src/requests/sessions.py:309-332 SessionRedirectMixin.rebuild_auth",
+    "src/requests/sessions.py:154-184 SessionRedirectMixin.should_strip_auth",
+    "src/requests/sessions.py:334-368 SessionRedirectMixin.rebuild_proxies",
+    "src/requests/sessions.py:236-295 SessionRedirectMixin.resolve_redirects",
+    "src/requests/auth.py:111-113 HTTPBasicAuth.__call__",
+    "src/requests/auth.py:119-121 HTTPProxyAuth.__call__",
+    "src/requests/cookies.py:60-78 MockRequest.get_full_url",
+    "src/requests/auth.py:268-271 HTTPDigestAuth.handle_redirect",
+    "src/requests/cookies.py:109-111 MockRequest.host",
+    "src/requests/_types.py:47-52 is_prepared",
+    "src/requests/utils.py:231-280 get_netrc_auth",
+    "src/requests/utils.py:920-948 resolve_proxies",
+    "src/requests/utils.py:1079-1093 get_auth_from_url"
+   ],
+   "verdict": "confirmed",
+   "verdict_ok": true,
+   "confidence": "high",
+   "explanation": "When a redirect points to a different host, SessionRedirectMixin.rebuild_auth deletes the Authorization header. The decision is made by should_strip_auth, which returns True when the hostnames differ, causing the header to be removed.",
+   "summary": "During redirect handling, resolve_redirects calls rebuild_auth. rebuild_auth checks if the prepared request contains an Authorization header and whether should_strip_auth(original_url, new_url) is true. should_strip_auth compares the hostnames of the old and new URLs; if they differ, it returns True. Consequently, the Authorization header is deleted from the headers dict. No other code re\u2011adds it unless netrc provides credentials for the new host.",
+   "hypotheses": [
+    "Authorization header is removed on host change"
+   ],
+   "warnings": [
+    "LLM claim generation used."
+   ]
+  },
+  {
+   "id": "Q2",
+   "seconds": 12.4,
+   "line_recall": 0.9285714285714286,
+   "span_recall": 0.5,
+   "file_recall": 0.5,
+   "reciprocal_rank": 1.0,
+   "context_chars": 10989,
+   "evidence": [
+    "src/requests/adapters.py:634-693 HTTPAdapter.send",
+    "src/requests/adapters.py:128-151 BaseAdapter.send",
+    "src/requests/exceptions.py:98-99 ReadTimeout",
+    "src/requests/adapters.py:684-743 HTTPAdapter.send",
+    "src/requests/exceptions.py:91-95 ConnectTimeout",
+    "src/requests/exceptions.py:82-88 Timeout",
+    "src/requests/adapters.py:70-82",
+    "src/requests/_types.py:157-168 BaseRequestKwargs",
+    "src/requests/utils.py:951-957 default_user_agent",
+    "tests/testserver/server.py:25-28 Server",
+    "src/requests/hooks.py:25-26 default_hooks",
+    "src/requests/_types.py:47-52 is_prepared",
+    "src/requests/adapters.py:455-510 HTTPAdapter.get_connection_with_tls_context",
+    "src/requests/exceptions.py:118-119 InvalidURL",
+    "src/requests/adapters.py:599-611 HTTPAdapter.add_headers",
+    "src/requests/exceptions.py:70-71 ConnectionError"
+   ],
+   "verdict": "confirmed",
+   "verdict_ok": true,
+   "confidence": "high",
+   "explanation": "If the caller does not supply a timeout, the HTTPAdapter.send method creates a TimeoutSauce with both connect and read set to None, which means urllib3 will wait indefinitely for a response. There is no implicit numeric timeout.",
+   "summary": "In HTTPAdapter.send, the timeout parameter defaults to None. The code then constructs a TimeoutSauce with connect=timeout and read=timeout, so both are None. urllib3 interprets None as no timeout, i.e., wait forever until the server responds or the connection is closed.",
+   "hypotheses": [
+    "No default timeout is applied"
+   ],
+   "warnings": [
+    "LLM claim generation used."
+   ]
+  },
+  {
+   "id": "Q3",
+   "seconds": 10.2,
+   "line_recall": 0.96875,
+   "span_recall": 1.0,
+   "file_recall": 1.0,
+   "reciprocal_rank": 1.0,
+   "context_chars": 10947,
+   "evidence": [
+    "app/models.py:181-184 User.get_reset_password_token",
+    "app/auth/routes.py:72-85 reset_password",
+    "app/models.py:186-193 User.verify_reset_password_token",
+    "app/auth/routes.py:55-69 reset_password_request",
+    "app/auth/email.py:6-14 send_password_reset_email",
+    "app/auth/forms.py:44-49 ResetPasswordForm",
+    "app/models.py:259-267 User.get_token",
+    "app/auth/forms.py:39-41 ResetPasswordRequestForm",
+    "app/models.py:269-271 User.revoke_token",
+    "app/api/tokens.py:14-19 revoke_token",
+    "app/models.py:273-279 User.check_token",
+    "app/api/tokens.py:6-11 get_token",
+    "app/api/auth.py:23-25 verify_token",
+    "app/models.py:137-138 User.check_password",
+    "migrations/versions/834b1a697901_user_tokens.py:27-31 downgrade",
+    "app/api/auth.py:11-15 verify_password",
+    "app/api/auth.py:28-30 token_auth_error",
+    "migrations/versions/834b1a697901_user_tokens.py:19-23 upgrade",
+    "migrations/versions/834b1a697901_user_tokens.py:1-16",
+    "migrations/versions/834b1a697901_user_tokens.py:24-24",
+    "migrations/versions/834b1a697901_user_tokens.py:32-32",
+    "app/auth/routes.py:1-11",
+    "app/auth/forms.py:10-14 LoginForm",
+    "app/auth/routes.py:14-30 login",
+    "app/auth/forms.py:17-24 RegistrationForm",
+    "app/api/tokens.py:1-3",
+    "app/api/users.py:10-13 get_user",
+    "app/api/__init__.py:1-5",
+    "app/email.py:12-24 send_email",
+    "app/models.py:134-135 User.set_password",
+    "app/tasks.py:28-56 export_posts",
+    "app/models.py:252-257 User.from_dict",
+    "app/api/users.py:45-61 create_user",
+    "app/models.py:63-63 PaginatedAPIMixin",
+    "app/email.py:7-9 send_async_email",
+    "app/models.py:282-284 load_user",
+    "app/auth/forms.py:26-30 RegistrationForm.validate_username"
+   ],
+   "verdict": "confirmed",
+   "verdict_ok": true,
+   "confidence": "high",
+   "explanation": "The reset flow starts with a GET/POST to /reset_password_request, which sends an email containing a JWT token generated by User.get_reset_password_token. The user clicks the link, hits /reset_password/<token>, which verifies the token via User.verify_reset_password_token. If the token is valid and not expired, the form allows setting a new password. The JWT contains an 'exp' claim set to current time + expires_in (default 600s). If the token is expired, jwt.decode raises an exception, verify_reset_password_token returns None, and the user is redirected to the index, so the token cannot be used after expiration.",
+   "summary": "The password reset flow uses a JWT token with an expiration claim. The token is generated in User.get_reset_password_token, sent via email, and verified in User.verify_reset_password_token. Expired tokens are rejected because jwt.decode throws an exception, leading to a redirect and no password change.",
+   "hypotheses": [
+    "The token cannot be reused after expiration"
+   ],
+   "warnings": [
+    "LLM claim generation used."
+   ]
+  },
+  {
+   "id": "Q4",
+   "seconds": 2.8,
+   "line_recall": 1.0,
+   "span_recall": 1.0,
+   "file_recall": 1.0,
+   "reciprocal_rank": 1.0,
+   "context_chars": 10979,
+   "evidence": [
+    "app/auth/routes.py:14-30 login",
+    "app/__init__.py:21-28",
+    "app/auth/forms.py:10-14 LoginForm",
+    "app/models.py:282-284 load_user",
+    "app/api/tokens.py:14-19 revoke_token",
+    "app/auth/routes.py:55-69 reset_password_request",
+    "app/auth/routes.py:72-85 reset_password",
+    "app/api/users.py:64-81 update_user",
+    "app/main/routes.py:230-241 notifications",
+    "app/models.py:186-193 User.verify_reset_password_token",
+    "app/models.py:181-184 User.get_reset_password_token",
+    "app/main/routes.py:114-132 follow",
+    "app/models.py:1-16",
+    "app/__init__.py:81-96 create_app",
+    "app/api/users.py:16-22 get_users",
+    "app/api/users.py:10-13 get_user",
+    "app/translate.py:6-21 translate",
+    "app/api/errors.py:13-14 bad_request",
+    "app/models.py:137-138 User.check_password",
+    "app/models.py:98-129 User",
+    "app/auth/forms.py:39-41 ResetPasswordRequestForm",
+    "app/auth/email.py:6-14 send_password_reset_email",
+    "app/auth/routes.py:39-52 register",
+    "app/models.py:63-63 PaginatedAPIMixin"
+   ],
+   "verdict": "not_present",
+   "verdict_ok": true,
+   "confidence": "high",
+   "explanation": "The login route simply checks credentials and flashes an error on failure; there is no counter, lockout logic, or rate\u2011limiting middleware present in the codebase.",
+   "summary": "The login view in app/auth/routes.py performs a straightforward username/password check and redirects on failure. No additional state is stored to count attempts, no time\u2011based throttling, and no account lockout mechanism is implemented. No other modules reference a counter or enforce limits. Therefore the application does not limit failed login attempts.",
+   "hypotheses": [
+    "No login attempt limiting exists"
+   ],
+   "warnings": [
+    "LLM claim generation used."
+   ]
+  },
+  {
+   "id": "Q5",
+   "seconds": 14.3,
+   "line_recall": 1.0,
+   "span_recall": 1.0,
+   "file_recall": 1.0,
+   "reciprocal_rank": 0.2,
+   "context_chars": 10935,
+   "evidence": [
+    "app/db/repositories/articles.py:93-99 ArticlesRepository.delete_article",
+    "app/api/routes/articles/articles_resource.py:109-120 delete_article_by_slug",
+    "app/api/routes/comments.py:60-71 delete_comment_from_article",
+    "app/api/routes/articles/articles_common.py:77-104 remove_article_from_favorites",
+    "app/services/articles.py:22-23 check_user_can_modify_article",
+    "app/api/dependencies/articles.py:51-59 check_article_modification_permissions",
+    "app/db/repositories/articles.py:282-292 ArticlesRepository.remove_article_from_favorites",
+    "app/db/repositories/comments.py:80-85 CommentsRepository.delete_comment",
+    "app/api/routes/profiles.py:57-84 unsubscribe_from_user",
+    "app/api/routes/articles/articles_resource.py:89-106 update_article_by_slug",
+    "app/resources/strings.py:1-25",
+    "app/db/repositories/articles.py:294-324 ArticlesRepository._get_article_from_db_record",
+    "app/api/routes/articles/articles_resource.py:82-86 retrieve_article_by_slug",
+    "app/api/dependencies/authentication.py:35-36 get_current_user_authorizer",
+    "app/api/dependencies/authentication.py:39-43 _get_authorization_header_retriever",
+    "app/api/dependencies/database.py:22-30 get_repository",
+    "app/models/schemas/articles.py:16-17 ArticleInResponse",
+    "app/api/dependencies/authentication.py:78-100 _get_current_user",
+    "app/api/dependencies/authentication.py:103-111 _get_current_user_optional",
+    "app/api/dependencies/profiles.py:15-29 get_profile_by_username_from_path",
+    "app/api/routes/authentication.py:22-53 login",
+    "app/db/repositories/articles.py:28-28 ArticlesRepository",
+    "app/db/repositories/comments.py:14-14 CommentsRepository",
+    "app/models/schemas/rwschema.py:4-4 RWSchema",
+    "app/db/repositories/base.py:4-4 BaseRepository"
+   ],
+   "verdict": "confirmed",
+   "verdict_ok": true,
+   "confidence": "high",
+   "explanation": "A user who is not the author of an article receives a 403 Forbidden response when attempting to delete it.",
+   "summary": "The delete endpoint depends on `check_article_modification_permissions` [E6], which calls `check_user_can_modify_article` [E5]. That function returns true only if `article.author.username == user.username`. If false, an `HTTPException` with status 403 and detail `strings.USER_IS_NOT_AUTHOR_OF_ARTICLE` is raised. Thus deletion is blocked for non\u2011authors.",
+   "hypotheses": [
+    "The 403 response is the only outcome for non\u2011authors"
+   ],
+   "warnings": [
+    "LLM claim generation used."
+   ]
+  },
+  {
+   "id": "Q6",
+   "seconds": 3.4,
+   "line_recall": 0.7777777777777778,
+   "span_recall": 0.6666666666666666,
+   "file_recall": 1.0,
+   "reciprocal_rank": 1.0,
+   "context_chars": 10999,
+   "evidence": [
+    "app/models/domain/users.py:19-20 UserInDB.check_password",
+    "app/services/security.py:15-16 get_password_hash",
+    "app/services/security.py:11-12 verify_password",
+    "app/models/domain/users.py:22-24 UserInDB.change_password",
+    "app/api/routes/authentication.py:22-53 login",
+    "app/models/domain/users.py:15-17 UserInDB",
+    "app/models/schemas/users.py:9-11 UserInLogin",
+    "app/db/repositories/users.py:29-48 UsersRepository.create_user",
+    "app/db/repositories/users.py:50-81 UsersRepository.update_user",
+    "app/services/authentication.py:5-11 check_username_is_taken",
+    "app/api/routes/authentication.py:56-93 register",
+    "app/models/schemas/users.py:14-15 UserInCreate",
+    "app/services/authentication.py:14-20 check_email_is_taken",
+    "app/db/migrations/versions/fdf8821871d7_main_tables.py:53-73 create_users_table",
+    "app/api/routes/authentication.py:1-19",
+    "app/api/routes/users.py:1-15",
+    "app/services/comments.py:5-6 check_user_can_modify_comment",
+    "app/services/articles.py:22-23 check_user_can_modify_article",
+    "app/models/schemas/users.py:18-23 UserInUpdate",
+    "app/services/security.py:7-8 generate_salt",
+    "app/api/dependencies/database.py:22-30 get_repository",
+    "app/services/jwt.py:27-32 create_access_token_for_user",
+    "app/models/schemas/users.py:30-31 UserInResponse",
+    "app/models/schemas/users.py:26-27 UserWithToken",
+    "app/db/repositories/users.py:17-27 UsersRepository.get_user_by_username",
+    "app/services/jwt.py:15-24 create_jwt_token",
+    "app/models/schemas/jwt.py:11-12 JWTUser",
+    "app/api/dependencies/articles.py:37-48 get_article_by_slug_from_path",
+    "app/api/dependencies/authentication.py:78-100 _get_current_user",
+    "app/api/dependencies/authentication.py:103-111 _get_current_user_optional",
+    "app/models/common.py:18-19 IDModelMixin",
+    "app/models/common.py:6-8 DateTimeModelMixin"
+   ],
+   "verdict": "confirmed",
+   "verdict_ok": true,
+   "confidence": "high",
+   "explanation": "Passwords are salted with a bcrypt-generated salt, concatenated with the plain password, then hashed with Passlib\u2019s bcrypt context. Verification uses the same context to compare the salted plain password against the stored hash.",
+   "summary": "During user creation or password change, `UserInDB.change_password` generates a new salt via `security.generate_salt()` (bcrypt.gensalt) and stores `hashed_password = security.get_password_hash(salt + password)` where `get_password_hash` calls `pwd_context.hash`. At login, `UserInDB.check_password` verifies by calling `security.verify_password(self.salt + password, self.hashed_password)`, which uses `pwd_context.verify`. Thus the stored hash is a bcrypt hash of the salt+password, and verification recomputes the hash and compares.",
+   "hypotheses": [
+    "The salt is stored separately and prepended to the password before hashing",
+    "Password verification uses the same salt and hash algorithm"
+   ],
+   "warnings": [
+    "LLM claim generation used."
+   ]
+  },
+  {
+   "id": "Q7",
+   "seconds": 10.1,
+   "line_recall": 1.0,
+   "span_recall": 1.0,
+   "file_recall": 1.0,
+   "reciprocal_rank": 0.25,
+   "context_chars": 10945,
+   "evidence": [
+    "src/itsdangerous/timed.py:22-27 TimestampSigner",
+    "src/itsdangerous/timed.py:185-220 TimedSerializer.loads",
+    "src/itsdangerous/exc.py:60-63 SignatureExpired",
+    "src/itsdangerous/timed.py:122-158 TimestampSigner.unsign",
+    "src/itsdangerous/exc.py:41-57 BadTimeSignature.__init__",
+    "src/itsdangerous/timed.py:72-131 TimestampSigner.unsign",
+    "src/itsdangerous/timed.py:1-19",
+    "src/itsdangerous/timed.py:160-167 TimestampSigner.validate",
+    "src/itsdangerous/exc.py:36-39 BadTimeSignature",
+    "src/itsdangerous/url_safe.py:79-83 URLSafeTimedSerializer",
+    "src/itsdangerous/exc.py:22-23 BadSignature",
+    "src/itsdangerous/signer.py:36-37 NoneAlgorithm.get_signature",
+    "src/itsdangerous/exc.py:1-4",
+    "src/itsdangerous/encoding.py:11-17 want_bytes",
+    "src/itsdangerous/timed.py:177-180 TimedSerializer.iter_unsigners",
+    "src/itsdangerous/signer.py:76-127 Signer",
+    "src/itsdangerous/signer.py:244-256 Signer.unsign"
+   ],
+   "verdict": "confirmed",
+   "verdict_ok": true,
+   "confidence": "high",
+   "explanation": "A timed signature is rejected as expired when the timestamp embedded in the signature is older than the supplied ``max_age`` or when the timestamp is in the future (negative age). The check occurs in ``TimestampSigner.unsign`` where the age is computed as ``self.get_timestamp() - ts_int`` and a ``SignatureExpired`` is raised if ``age > max_age`` or ``age < 0``.",
+   "summary": "During ``TimestampSigner.unsign`` the signed value is split into the payload and a base64\u2011encoded timestamp. The timestamp is decoded to an integer ``ts_int`` and converted to a datetime. If ``max_age`` is provided, the current time (``self.get_timestamp()``) minus ``ts_int`` gives the age. If this age exceeds ``max_age`` or is negative, a ``SignatureExpired`` exception is raised (see E4). The ``TimedSerializer.loads`` method forwards ``max_age`` to the signer and propagates the exception (E2). Thus a signature is considered expired when it is older than the allowed age or when the timestamp is in the future.",
+   "hypotheses": [
+    "The signature is rejected because the timestamp is older than max_age",
+    "The signature is rejected because the timestamp is in the future"
+   ],
+   "warnings": [
+    "LLM claim generation used."
+   ]
+  },
+  {
+   "id": "Q8",
+   "seconds": 2.8,
+   "line_recall": 1.0,
+   "span_recall": 1.0,
+   "file_recall": 1.0,
+   "reciprocal_rank": 0.25,
+   "context_chars": 10959,
+   "evidence": [
+    "src/itsdangerous/signer.py:129-173 Signer.__init__",
+    "src/itsdangerous/serializer.py:190-234 Serializer.__init__",
+    "src/itsdangerous/serializer.py:40-99 Serializer",
+    "src/itsdangerous/signer.py:175-180 Signer.secret_key",
+    "src/itsdangerous/signer.py:227-242 Signer.verify_signature",
+    "src/itsdangerous/serializer.py:174-188 Serializer.__init__",
+    "src/itsdangerous/serializer.py:236-241 Serializer.secret_key",
+    "src/itsdangerous/signer.py:67-73 _make_keys_list",
+    "src/itsdangerous/encoding.py:11-17 want_bytes",
+    "src/itsdangerous/signer.py:48-54 HMACAlgorithm",
+    "src/itsdangerous/serializer.py:33-37 is_text_serializer",
+    "src/itsdangerous/encoding.py:28-38 base64_decode",
+    "src/itsdangerous/signer.py:182-213 Signer.derive_key",
+    "src/itsdangerous/signer.py:244-256 Signer.unsign",
+    "src/itsdangerous/exc.py:22-23 BadSignature"
+   ],
+   "verdict": "confirmed",
+   "verdict_ok": true,
+   "confidence": "high",
+   "explanation": "Yes, the library supports key rotation. The Signer and Serializer constructors accept a list of secret keys; the newest key is used for signing while all keys are tried in reverse order during verification, so old signatures remain valid.",
+   "summary": "Both Signer.__init__ and Serializer.__init__ call _make_keys_list to store a list of keys. Signer.verify_signature iterates over reversed(self.secret_keys) and derives a key for each, accepting any that match the signature. This allows rotating keys without invalidating existing signatures.",
+   "hypotheses": [
+    "Key rotation is fully supported"
+   ],
+   "warnings": [
+    "LLM claim generation used."
+   ]
+  },
+  {
+   "id": "Q9",
+   "seconds": 4.0,
+   "line_recall": 1.0,
+   "span_recall": 1.0,
+   "file_recall": 1.0,
+   "reciprocal_rank": 0.3333333333333333,
+   "context_chars": 2866,
+   "evidence": [
+    "app.py:1-10",
+    "app.py:27-49 generate_response",
+    "app.py:24-25 create_vector_store",
+    "app.py:21-22",
+    "app.py:12-15 extract_text_from_pdf",
+    "app.py:17-19 split_text_into_chunks",
+    "app.py:51-83"
+   ],
+   "verdict": "not_present",
+   "verdict_ok": true,
+   "confidence": "high",
+   "explanation": "The code only handles a single query per session and does not store or retrieve past chat messages. No data structures or storage mechanisms for chat history are present.",
+   "summary": "The app processes an uploaded PDF, creates a vector store, and answers a single user query using a LangChain chain. There is no variable or database that keeps previous queries or responses, and no persistence logic is implemented.",
+   "hypotheses": [
+    "No chat history persistence exists"
+   ],
+   "warnings": [
+    "LLM claim generation used."
+   ]
+  },
+  {
+   "id": "Q10",
+   "seconds": 2.5,
+   "line_recall": 1.0,
+   "span_recall": 1.0,
+   "file_recall": 1.0,
+   "reciprocal_rank": 1.0,
+   "context_chars": 2866,
+   "evidence": [
+    "app.py:51-83",
+    "app.py:27-49 generate_response",
+    "app.py:12-15 extract_text_from_pdf",
+    "app.py:1-10",
+    "app.py:17-19 split_text_into_chunks",
+    "app.py:24-25 create_vector_store",
+    "app.py:21-22"
+   ],
+   "verdict": "confirmed",
+   "verdict_ok": true,
+   "confidence": "high",
+   "explanation": "Each query rebuilds the LLM and chain, causing the Ollama model to be reloaded and the similarity search to run from scratch, which makes subsequent answers slow.",
+   "summary": "The generate_response function creates a new OllamaLLM instance and a new stuff\u2011documents chain on every call. The vector_store is reused, but the similarity_search still scans all chunks. Re\u2011instantiating the LLM and chain forces the Ollama backend to load the model each time, which is expensive. Thus, asking multiple questions about the same PDF incurs repeated model loading and search overhead, leading to slow responses.",
+   "hypotheses": [
+    "Repeated LLM instantiation causes slowdowns",
+    "Similarity search on Chroma is lightweight"
+   ],
+   "warnings": [
+    "LLM claim generation used."
+   ]
+  }
+ ]
+}

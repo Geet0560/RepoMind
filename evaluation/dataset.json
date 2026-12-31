@@ -1,0 +1,124 @@
+{
+  "note": "Ground truth written by reading the pinned source, before the engine changes it is used to measure. gold = [path, first_line, last_line] the answer depends on.",
+  "repos": {
+    "requests": {"url": "https://github.com/psf/requests", "commit": "c184a0aa7339f34552864ca8adcd1b9b5191e9ea"},
+    "microblog": {"url": "https://github.com/miguelgrinberg/microblog", "commit": "a975ef64864354867c88e0ed3a17ba7d17dca752"},
+    "fastapi-realworld-example-app": {"url": "https://github.com/nsidnev/fastapi-realworld-example-app", "commit": "029eb7781c60d5f563ee8990a0cbfb79b244538c"},
+    "itsdangerous": {"url": "https://github.com/pallets/itsdangerous", "commit": "672971d66a2ef9f85151e53283113f33d642dabd"},
+    "PDF-QA-RAG-System": {"url": "https://github.com/muqadasejaz/PDF-QA-RAG-System", "commit": "653aa9872e939390c1c7c59c72f19e6d511f4683"}
+  },
+  "questions": [
+    {
+      "id": "Q1", "repo": "requests", "type": "behaviour",
+      "question": "When a request is redirected to a different host, is the Authorization header removed?",
+      "verdicts": ["confirmed"],
+      "gold": [["src/requests/sessions.py", 156, 159], ["src/requests/sessions.py", 324, 327]],
+      "facts": [
+        "Yes: rebuild_auth deletes the Authorization header on redirect when should_strip_auth is true",
+        "A changed hostname makes should_strip_auth return True",
+        "Exceptions or extra cases exist: http to https on default ports keeps it, or netrc auth can be re-added for the new host"
+      ]
+    },
+    {
+      "id": "Q2", "repo": "requests", "type": "default-behaviour",
+      "question": "If I do not pass a timeout, how long will requests wait for a server? Is there a default timeout?",
+      "verdicts": ["confirmed", "not_present"],
+      "gold": [["src/requests/sessions.py", 567, 567], ["src/requests/adapters.py", 681, 693]],
+      "facts": [
+        "There is no default timeout: the parameter defaults to None",
+        "With None the request can wait indefinitely",
+        "The adapter turns the value into a urllib3 Timeout(connect=..., read=...)"
+      ]
+    },
+    {
+      "id": "Q3", "repo": "microblog", "type": "cross-file",
+      "question": "How does the password reset flow work, and can a reset token be used after it has expired?",
+      "verdicts": ["confirmed"],
+      "gold": [["app/auth/routes.py", 60, 64], ["app/auth/email.py", 6, 12], ["app/models.py", 181, 193], ["app/auth/routes.py", 76, 82]],
+      "facts": [
+        "The reset request route looks the user up by email and sends a reset email containing a token",
+        "The token is a JWT signed with SECRET_KEY that carries an exp claim",
+        "It expires after 600 seconds by default",
+        "An expired token cannot be used: decoding raises, verification returns None and the user is redirected"
+      ]
+    },
+    {
+      "id": "Q4", "repo": "microblog", "type": "absent-feature",
+      "question": "Does this application limit the number of failed login attempts, for example with rate limiting or account lockout?",
+      "verdicts": ["not_present"],
+      "gold": [["app/auth/routes.py", 19, 24]],
+      "facts": [
+        "No rate limiting, attempt counting or lockout exists",
+        "The login route only checks the password and flashes an error before redirecting"
+      ]
+    },
+    {
+      "id": "Q5", "repo": "fastapi-realworld-example-app", "type": "authorization",
+      "question": "What happens when a user tries to delete an article that belongs to someone else?",
+      "verdicts": ["confirmed"],
+      "gold": [["app/api/dependencies/articles.py", 51, 59], ["app/services/articles.py", 22, 23]],
+      "facts": [
+        "The request is rejected with HTTP 403 Forbidden",
+        "The delete route depends on check_article_modification_permissions",
+        "Ownership is decided by comparing the article author's username with the current user's username"
+      ]
+    },
+    {
+      "id": "Q6", "repo": "fastapi-realworld-example-app", "type": "security",
+      "question": "How are user passwords hashed and checked at login?",
+      "verdicts": ["confirmed"],
+      "gold": [["app/services/security.py", 4, 4], ["app/models/domain/users.py", 19, 24], ["app/api/routes/authentication.py", 38, 39]],
+      "facts": [
+        "bcrypt is used through passlib CryptContext",
+        "A per-user salt is generated and prepended to the password before hashing",
+        "Login calls user.check_password, which verifies salt plus password against the stored hash",
+        "A wrong password returns HTTP 400"
+      ]
+    },
+    {
+      "id": "Q7", "repo": "itsdangerous", "type": "why",
+      "question": "Why would a timed signature be rejected as expired?",
+      "verdicts": ["confirmed"],
+      "gold": [["src/itsdangerous/timed.py", 137, 153]],
+      "facts": [
+        "SignatureExpired is raised when the signature age is greater than max_age",
+        "Age is the current time minus the timestamp embedded in the signed value",
+        "A negative age (timestamp in the future) is also rejected",
+        "The check only happens when max_age is provided"
+      ]
+    },
+    {
+      "id": "Q8", "repo": "itsdangerous", "type": "feature-exists",
+      "question": "Does itsdangerous support rotating secret keys without invalidating old signatures?",
+      "verdicts": ["confirmed"],
+      "gold": [["src/itsdangerous/signer.py", 180, 180], ["src/itsdangerous/signer.py", 236, 240]],
+      "facts": [
+        "Yes: secret_key may be a list of keys ordered oldest to newest",
+        "New signatures use the newest (last) key",
+        "Verification tries every key, newest first, so old signatures stay valid"
+      ]
+    },
+    {
+      "id": "Q9", "repo": "PDF-QA-RAG-System", "type": "absent-feature",
+      "question": "Does this project have chat history persistence in it?",
+      "verdicts": ["not_present"],
+      "gold": [["app.py", 72, 78], ["app.py", 24, 25]],
+      "facts": [
+        "No, chat history is not persisted",
+        "Each query is answered and displayed once; nothing stores it in session_state, a file or a database",
+        "The whole application is in app.py, so this is established rather than unknown"
+      ]
+    },
+    {
+      "id": "Q10", "repo": "PDF-QA-RAG-System", "type": "bug-performance",
+      "question": "Why might answers be slow when asking several questions about the same PDF?",
+      "verdicts": ["confirmed"],
+      "gold": [["app.py", 56, 70], ["app.py", 72, 77]],
+      "facts": [
+        "Streamlit reruns the whole script on every new query",
+        "Text extraction, splitting and vector store creation (embeddings) are repeated each time",
+        "Nothing is cached, for example with st.cache_resource or session_state"
+      ]
+    }
+  ]
+}
