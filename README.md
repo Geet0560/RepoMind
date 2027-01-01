@@ -7,7 +7,8 @@ RepoMind never executes repository code.
 ## Quick start
 
 ```powershell
-cd C:\Users\Ellvishh\Desktop\RepoMind\repomind
+git clone https://github.com/Geet0560/RepoMind.git
+cd RepoMind
 python -m venv .venv
 .venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
